@@ -42,6 +42,10 @@ export default function App() {
   }, [])
   useEffect(() => { // स्क्रॉल करने पर एनिमेशन
     if (intro) return
+    if (!('IntersectionObserver' in window)) {
+      document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'))
+      return
+    }
     const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.15 })
     document.querySelectorAll('.reveal').forEach(el => io.observe(el))
     return () => io.disconnect()

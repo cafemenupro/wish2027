@@ -6,15 +6,18 @@ export default function Fireworks() {
   useEffect(() => {
     const c = ref.current, x = c.getContext('2d')
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let W, H, raf, lastRocket = 0, rockets = [], sparks = [], flashes = []
+    let W, H, raf, lastRocket = 0, mobile = false, sparkLimit = 2600, rockets = [], sparks = [], flashes = []
     const size = () => {
-      const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight
+      W = innerWidth; H = innerHeight
+      mobile = W <= 700
+      sparkLimit = mobile ? 700 : 2600
+      const d = Math.min(devicePixelRatio || 1, mobile ? 1 : 2)
       c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0)
     }
     size(); addEventListener('resize', size)
     const pick = () => COLORS[Math.random() * COLORS.length | 0]
     const add = (px, py, vx, vy, hue, life = 1, g = 0.045, lum = 62) => {
-      if (sparks.length < 2600) sparks.push({ x: px, y: py, vx, vy, hue, life, g, lum, decay: 0.009 + Math.random() * 0.009 })
+      if (sparks.length < sparkLimit) sparks.push({ x: px, y: py, vx, vy, hue, life, g, lum, decay: 0.009 + Math.random() * 0.009 })
     }
     const ring = (px, py, n, speed, hue, random) => {
       for (let i = 0; i < n; i++) {
@@ -35,7 +38,7 @@ export default function Fireworks() {
       boom()
     }
     const launch = (tx = W * (0.08 + Math.random() * 0.84), ty = H * (0.08 + Math.random() * 0.42)) => {
-      if (rockets.length < 9) rockets.push({ x: tx + (Math.random() - .5) * 80, y: H + 10, tx, ty, hue: pick(), type: Math.random() * 4 | 0 })
+      if (rockets.length < (mobile ? 4 : 9)) rockets.push({ x: tx + (Math.random() - .5) * 80, y: H + 10, tx, ty, hue: pick(), type: Math.random() * 4 | 0 })
     }
     const click = e => { if (!e.target.closest('a,button')) launch(e.clientX, e.clientY) }
     addEventListener('pointerdown', click)
@@ -44,7 +47,8 @@ export default function Fireworks() {
       const time = t - start, grand = time < 14000 || time % 16000 < 3500
       x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,0.2)'; x.fillRect(0, 0, W, H)
       x.globalCompositeOperation = 'lighter'
-      if (!calm && t - lastRocket > (grand ? 230 : 750)) { launch(); if (grand && Math.random() < .5) launch(); lastRocket = t }
+      const launchInterval = mobile ? (grand ? 520 : 1100) : (grand ? 230 : 750)
+      if (!calm && t - lastRocket > launchInterval) { launch(); if (grand && Math.random() < (mobile ? .2 : .5)) launch(); lastRocket = t }
       if (!calm && time < 9000) { // दोनों कोनों में अनार और बीच में चकरी
         for (const ax of [W * 0.08, W * 0.92]) for (let i = 0; i < 5; i++)
           add(ax, H - 4, (Math.random() - .5) * 3.2, -(5 + Math.random() * 7), 35 + Math.random() * 20, .9, .2, 68)
