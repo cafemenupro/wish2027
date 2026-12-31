@@ -29,11 +29,18 @@ export function boom() { if (on && ctx) noise(ctx.currentTime, 0.7, 0.35, 900 + 
 export async function startSound() {
   ctx ||= new (window.AudioContext || window.webkitAudioContext)()
   if (!out) { out = ctx.createGain(); out.connect(ctx.destination) }
-  await ctx.resume(); on = true
+  await ctx.resume()
+  on = true
   if (file === undefined) {
-    const a = new Audio('./song.mp3'); a.loop = true
-    try { await a.play(); file = a } catch { file = null }
-  } else if (file) await file.play()
-  if (!file && !timer) { next = ctx.currentTime + 0.05; timer = setInterval(schedule, 80) }
+    file = new Audio('./song.mp3')
+    file.loop = true
+  }
+  let playingFile = false
+  if (file) {
+    try { await file.play(); playingFile = true }
+    catch (error) { if (error.name !== 'NotAllowedError') file = null }
+  }
+  if (playingFile) { clearInterval(timer); timer = null }
+  else if (!file && !timer) { next = ctx.currentTime + 0.05; timer = setInterval(schedule, 80) }
+  return ctx.state === 'running'
 }
-export function stopSound() { on = false; clearInterval(timer); timer = null; file?.pause(); ctx?.suspend() }

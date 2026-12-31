@@ -2,8 +2,6 @@
 body { font-family: 'Noto Sans Devanagari', sans-serif; color: #14361f; line-height: 1.6; background: linear-gradient(#fff3d6, #ffe0ec 35%, #e3f6ff 60%, #eefbe6); min-height: 100vh; overflow-x: hidden; }
 h1, h2, h3, .intro p { font-family: 'Baloo 2', 'Noto Sans Devanagari', sans-serif; line-height: 1.35; }
 .fireworks { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
-.music { position: fixed; right: 12px; bottom: 12px; z-index: 10; border: 0; border-radius: 99px; padding: 12px 20px; font: 700 15px 'Noto Sans Devanagari', sans-serif; color: #fff; background: #d81b60; box-shadow: 0 6px 20px #0004; cursor: pointer; }
-.pulse { animation: pulse 1s infinite alternate; }
 .intro { min-height: 100vh; display: grid; place-content: center; justify-items: center; cursor: pointer; }
 .intro img { width: min(78vw, 420px); animation: pop 1.6s cubic-bezier(.2,1.6,.4,1) both; filter: drop-shadow(0 0 30px #fff); }
 .intro p { font-size: 28px; font-weight: 800; color: #c2410c; animation: rise .8s 1.6s both; }
@@ -42,7 +40,6 @@ footer h2 { font-size: clamp(24px, 5vw, 40px); margin-top: 12px; } footer em { f
 @keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 @keyframes hop { to { transform: translateY(-8px); } }
 @keyframes wave { to { transform: rotate(-20deg); } }
-@keyframes pulse { to { transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 
 /* ---------- प्रीमियम नाइट थीम ---------- */

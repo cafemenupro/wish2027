@@ -4,33 +4,52 @@ import Farm from './Farm'
 import Sky from './Sky'
 import logo from './assets/logo.png'
 import { COMPANY as C, WISHES, VARIETIES, MORE } from './config'
-import { startSound, stopSound } from './audio'
+import { startSound } from './audio'
 
 export default function App() {
   const [step, setStep] = useState(3) // 3-2-1 काउंटडाउन, 0 = लोगो, -1 = वेबसाइट
   const intro = step >= 0
-  const [music, setMusic] = useState(false)
   useEffect(() => {
     if (step < 0) return
     const t = setTimeout(() => setStep(step - 1), step ? 800 : 3600); return () => clearTimeout(t)
   }, [step])
+  useEffect(() => {
+    let active = true
+    let pending = false
+    let retry = false
+    const start = () => {
+      if (pending) { retry = true; return }
+      pending = true
+      retry = false
+      startSound().then(running => {
+        if (running && active) {
+          window.removeEventListener('pointerdown', start)
+          window.removeEventListener('keydown', start)
+        }
+      }).catch(error => console.error('Unable to start background music:', error)).finally(() => {
+        pending = false
+        if (retry && active) start()
+      })
+    }
+    window.addEventListener('pointerdown', start)
+    window.addEventListener('keydown', start)
+    start()
+    return () => {
+      active = false
+      window.removeEventListener('pointerdown', start)
+      window.removeEventListener('keydown', start)
+    }
+  }, [])
   useEffect(() => { // स्क्रॉल करने पर एनिमेशन
     if (intro) return
     const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.15 })
     document.querySelectorAll('.reveal').forEach(el => io.observe(el))
     return () => io.disconnect()
   }, [intro])
-  const toggle = async () => {
-    if (music) { stopSound(); setMusic(false) }
-    else { await startSound(); setMusic(true) }
-  }
   return (
     <>
       <Sky />
       <Fireworks />
-      <button className={'music' + (music ? '' : ' pulse')} onClick={toggle}>
-        {music ? '🔊 गाना बंद करें' : '🎵 गाना चलाएँ'}
-      </button>
       {intro ? (
         <div className="intro" onClick={() => setStep(-1)}>
           {step > 0 ? <span className="count" key={step}>{step}</span> : (
